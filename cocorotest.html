@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你的內心真實面貌測驗</title>
+<style>
+  :root {
+    --pink: #ffd6e8;
+    --mint: #c8f4de;
+    --lavender: #e0d4fb;
+    --peach: #ffe3c9;
+    --sky: #cfe8fb;
+    --yellow: #fff3b8;
+    --outline: #4a3f55;
+    --text-dark: #5b4b6a;
+    --text-soft: #8a7a99;
+    --card-bg: #fffdfb;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, var(--yellow), var(--pink) 35%, var(--lavender) 70%, var(--sky));
+    background-size: 200% 200%;
+    animation: bgShift 14s ease infinite;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.35) 1px, transparent 1px);
+    background-size: 44px 44px;
+    opacity: 0.5;
+  }
+
+  @keyframes bgShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .bg-decorations {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .bg-decorations svg {
+    position: absolute;
+    opacity: 0.55;
+  }
+
+  .bg-star-1 { width: 70px; top: 8%; left: 8%; transform: rotate(-12deg); opacity: 0.6; }
+  .bg-star-2 { width: 46px; top: 18%; right: 12%; transform: rotate(18deg); opacity: 0.5; }
+  .bg-cloud-1 { width: 150px; bottom: 10%; left: 4%; opacity: 0.45; }
+  .bg-mountain-1 { width: 170px; bottom: -20px; right: -20px; opacity: 0.4; }
+  .bg-star-3 { width: 34px; bottom: 22%; left: 20%; transform: rotate(6deg); opacity: 0.45; }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 28px;
+    box-shadow: 0 20px 45px rgba(120, 90, 140, 0.18);
+    padding: 40px 32px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .card-deco {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .card-deco-tr {
+    width: 120px;
+    top: -18px;
+    right: -20px;
+    opacity: 0.85;
+  }
+
+  .card-deco-bl {
+    width: 130px;
+    bottom: -22px;
+    left: -22px;
+    opacity: 0.85;
+  }
+
+  .card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    margin: 0 0 12px;
+    line-height: 1.4;
+  }
+
+  .subtitle {
+    color: var(--text-soft);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  .emoji-big {
+    font-size: 3.2rem;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  button.primary-btn {
+    background: linear-gradient(135deg, #ff9fc9, #c9a3ff);
+    color: white;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 36px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(200, 120, 200, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  button.primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(200, 120, 200, 0.45);
+  }
+
+  button.primary-btn:active {
+    transform: translateY(0);
+  }
+
+  /* 進度條:角色行走 + 終點旗 */
+  .progress-path-wrap {
+    position: relative;
+    height: 46px;
+    margin: 0 0 20px;
+  }
+
+  .progress-track {
+    position: absolute;
+    top: 50%;
+    left: 4px;
+    right: 34px;
+    height: 4px;
+    background: #ecdff8;
+    border-radius: 3px;
+    transform: translateY(-50%);
+    overflow: hidden;
+  }
+
+  .progress-track-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff9fc9, #c9a3ff);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-ticks {
+    position: absolute;
+    top: 50%;
+    left: 4px;
+    right: 34px;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .progress-ticks .tick {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d9c8ee;
+  }
+
+  .progress-walker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 32px;
+    height: 32px;
+    transition: left 0.4s ease;
+  }
+
+  .progress-walker svg { width: 100%; height: 100%; display: block; }
+
+  .progress-flag {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    width: 24px;
+    height: 34px;
+  }
+
+  .progress-flag svg { width: 100%; height: 100%; display: block; }
+
+  .question-illustration {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+
+  .illustration-svg {
+    width: 78%;
+    max-width: 220px;
+    height: auto;
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    min-height: 3.4em;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: #faf6ff;
+    border: 2px solid #f0e5ff;
+    border-radius: 16px;
+    padding: 14px 18px;
+    font-size: 0.98rem;
+    color: var(--text-dark);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+
+  .option-btn:hover {
+    border-color: #c9a3ff;
+    background: #f3e9ff;
+    transform: translateX(2px);
+  }
+
+  .loading-wrap {
+    padding: 20px 0;
+  }
+
+  .spinner {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    border: 6px solid #f0e5ff;
+    border-top-color: #c9a3ff;
+    animation: spin 0.9s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loading-text {
+    color: var(--text-soft);
+    font-size: 0.95rem;
+  }
+
+  .result-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin: 4px 0 16px;
+    background: linear-gradient(135deg, #ff6fa5, #9b6fff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .result-image {
+    display: block;
+    width: 65%;
+    max-width: 200px;
+    margin: 0 auto 12px;
+    border-radius: 20px;
+    box-shadow: 0 12px 28px rgba(120, 90, 140, 0.25);
+  }
+
+  .screen { display: none; }
+  .screen.visible { display: block; }
+</style>
+</head>
+<body>
+
+<div class="bg-decorations">
+  <svg class="bg-star-1" viewBox="0 0 60 55"><polygon points="30,0 37,20 58,20 41,32 47,53 30,40 13,53 19,32 2,20 23,20" fill="#fff3b8" stroke="#4a3f55" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  <svg class="bg-star-2" viewBox="0 0 60 55"><polygon points="30,0 37,20 58,20 41,32 47,53 30,40 13,53 19,32 2,20 23,20" fill="#ffd6e8" stroke="#4a3f55" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  <svg class="bg-star-3" viewBox="0 0 60 55"><polygon points="30,0 37,20 58,20 41,32 47,53 30,40 13,53 19,32 2,20 23,20" fill="#ffffff" stroke="#4a3f55" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  <svg class="bg-cloud-1" viewBox="0 0 100 70"><path d="M25,70 C8,70 0,58 0,45 C0,33 9,23 21,21 C24,9 36,0 50,0 C64,0 75,9 78,21 C90,22 100,32 100,44 C100,58 89,70 74,70 Z" fill="#ffffff" stroke="#4a3f55" stroke-width="3" stroke-linejoin="round"/></svg>
+  <svg class="bg-mountain-1" viewBox="0 0 110 80">
+    <path d="M0,80 L35,15 L55,45 L75,5 L110,80 Z" fill="#e0d4fb" stroke="#4a3f55" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M27,30 L35,15 L43,30 Z" fill="#ffffff" stroke="#4a3f55" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M67,20 L75,5 L83,20 Z" fill="#ffffff" stroke="#4a3f55" stroke-width="2" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<div class="card">
+
+  <svg class="card-deco card-deco-tr" viewBox="0 0 100 70"><path d="M25,70 C8,70 0,58 0,45 C0,33 9,23 21,21 C24,9 36,0 50,0 C64,0 75,9 78,21 C90,22 100,32 100,44 C100,58 89,70 74,70 Z" fill="#ffe3c9" stroke="#4a3f55" stroke-width="3" stroke-linejoin="round"/></svg>
+  <svg class="card-deco card-deco-bl" viewBox="0 0 110 80">
+    <path d="M0,80 L35,15 L55,45 L75,5 L110,80 Z" fill="#c8f4de" stroke="#4a3f55" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M27,30 L35,15 L43,30 Z" fill="#ffffff" stroke="#4a3f55" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M67,20 L75,5 L83,20 Z" fill="#ffffff" stroke="#4a3f55" stroke-width="2" stroke-linejoin="round"/>
+  </svg>
+
+  <!-- 開場頁 -->
+  <div id="screen-intro" class="screen visible">
+    <span class="emoji-big">🔮</span>
+    <h1>你的內心真實面貌測驗</h1>
+    <p class="subtitle">只要回答幾個簡單的情境問題,就能揭曉隱藏在你內心深處、連你自己都不知道的真實面貌。準備好了嗎?</p>
+    <button class="primary-btn" id="btn-start">開始測驗</button>
+  </div>
+
+  <!-- 題目頁 -->
+  <div id="screen-quiz" class="screen">
+    <div class="progress-path-wrap">
+      <div class="progress-track"><div class="progress-track-fill" id="progress-fill"></div></div>
+      <div class="progress-ticks" id="progress-ticks"></div>
+      <div class="progress-walker" id="progress-walker">
+        <svg viewBox="0 0 40 40">
+          <circle cx="20" cy="14" r="11" fill="#fff" stroke="#4a3f55" stroke-width="2.5"/>
+          <circle cx="16" cy="13" r="1.6" fill="#4a3f55"/>
+          <circle cx="24" cy="13" r="1.6" fill="#4a3f55"/>
+          <path d="M15,18 q5,4 10,0" stroke="#4a3f55" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <line x1="14" y1="26" x2="10" y2="36" stroke="#4a3f55" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="26" y1="26" x2="30" y2="36" stroke="#4a3f55" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="20" y1="24" x2="20" y2="27" stroke="#4a3f55" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <div class="progress-flag">
+        <svg viewBox="0 0 30 40">
+          <line x1="4" y1="4" x2="4" y2="38" stroke="#4a3f55" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M4,5 L26,11 L4,17 Z" fill="#ff9fc9" stroke="#4a3f55" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="question-illustration" id="question-illustration"></div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options-wrap"></div>
+  </div>
+
+  <!-- 計算中 -->
+  <div id="screen-loading" class="screen">
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loading-text">測驗結果計算中...</div>
+    </div>
+  </div>
+
+  <!-- 結果頁 -->
+  <div id="screen-result" class="screen">
+    <img class="result-image" id="result-image" src="1717429496344.jpg" alt="你是甲">
+    <div class="result-title" id="result-title"></div>
+    <button class="primary-btn" id="btn-restart">重新測驗</button>
+  </div>
+
+</div>
+
+<script>
+  const QUIZ_CONFIG = {
+    questions: [
+      {
+        text: "深夜十二點,你收到一封來路不明的訊息,內容只有一句「你準備好了嗎?」你會怎麼做?",
+        options: ["秒回「準備好了」", "已讀不回,假裝沒看到", "截圖傳給朋友求解", "直接封鎖對方"]
+      },
+      {
+        text: "如果明天可以立刻擁有一種超能力,你最想要哪一種?",
+        options: ["讀心術", "瞬間移動", "隱形", "預知未來"]
+      },
+      {
+        text: "在一場沒有人認識你的派對上,你通常會...",
+        options: ["主動找人聊天", "找個角落安靜觀察", "去廚房找吃的", "提早離開"]
+      },
+      {
+        text: "如果你的人生要拍成一部電影,你希望它是哪種類型?",
+        options: ["熱血冒險片", "溫馨日常片", "懸疑推理片", "浪漫愛情片"]
+      },
+      {
+        text: "最後一題:當你站在人生的十字路口,你更相信...",
+        options: ["理性分析", "直覺感受", "身邊的人", "隨緣就好"]
+      }
+    ],
+    loadingMessages: [
+      "測驗結果計算中...",
+      "正在分析你的內心世界...",
+      "即將揭曉真相..."
+    ],
+    result: {
+      title: "你是甲"
+    }
+  };
+
+  // ---- 插畫元件(簡化手繪風,行內 SVG) ----
+  const STROKE = "#4a3f55";
+
+  function cloudShape(fill) {
+    return `<path d="M25,70 C8,70 0,58 0,45 C0,33 9,23 21,21 C24,9 36,0 50,0 C64,0 75,9 78,21 C90,22 100,32 100,44 C100,58 89,70 74,70 Z" fill="${fill}" stroke="${STROKE}" stroke-width="3" stroke-linejoin="round"/>`;
+  }
+
+  function mountainShape(fill) {
+    return `<path d="M0,80 L35,15 L55,45 L75,5 L110,80 Z" fill="${fill}" stroke="${STROKE}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M27,30 L35,15 L43,30 Z" fill="#fff" stroke="${STROKE}" stroke-width="2" stroke-linejoin="round"/><path d="M67,20 L75,5 L83,20 Z" fill="#fff" stroke="${STROKE}" stroke-width="2" stroke-linejoin="round"/>`;
+  }
+
+  function starShape(fill) {
+    return `<polygon points="30,0 37,20 58,20 41,32 47,53 30,40 13,53 19,32 2,20 23,20" fill="${fill}" stroke="${STROKE}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+
+  function moonShape(fill) {
+    return `<path d="M34,4 A26,26 0 1,0 34,56 A19,19 0 1,1 34,4 Z" fill="${fill}" stroke="${STROKE}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+
+  function bushShape(fill) {
+    return `<path d="M20,56 C8,56 2,48 2,38 C2,29 9,22 18,21 C20,12 29,6 39,6 C50,6 59,13 61,22 C70,23 77,30 77,38 C77,48 69,56 58,56 Z" fill="${fill}" stroke="${STROKE}" stroke-width="3" stroke-linejoin="round"/>`;
+  }
+
+  function pondShape(fill) {
+    return `<ellipse cx="50" cy="20" rx="48" ry="18" fill="${fill}" stroke="${STROKE}" stroke-width="3"/>`;
+  }
+
+  function sunShape(fill) {
+    let rays = "";
+    for (let i = 0; i < 8; i++) {
+      const angle = (i * Math.PI) / 4;
+      const x1 = 34 + Math.cos(angle) * 24, y1 = 34 + Math.sin(angle) * 24;
+      const x2 = 34 + Math.cos(angle) * 34, y2 = 34 + Math.sin(angle) * 34;
+      rays += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${STROKE}" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    return `${rays}<circle cx="34" cy="34" r="20" fill="${fill}" stroke="${STROKE}" stroke-width="3"/>`;
+  }
+
+  function rainbowShape() {
+    const colors = ["#ff9fc9", "#ffd6a5", "#fff3b8", "#c8f4de", "#cfe8fb"];
+    let arcs = "";
+    colors.forEach((c, i) => {
+      const r = 70 - i * 10;
+      arcs += `<path d="M ${60 - r} 70 A ${r} ${r} 0 0 1 ${60 + r} 70" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`;
+    });
+    return arcs;
+  }
+
+  const QUESTION_ILLUSTRATIONS = [
+    `<svg viewBox="0 0 200 120" class="illustration-svg">
+       <g transform="translate(10,30) scale(0.9)">${mountainShape("var(--lavender)")}</g>
+       <g transform="translate(100,5) scale(0.8)">${cloudShape("#ffffff")}</g>
+       <g transform="translate(20,5) scale(0.5)">${starShape("var(--yellow)")}</g>
+     </svg>`,
+    `<svg viewBox="0 0 200 120" class="illustration-svg">
+       <g transform="translate(65,15) scale(0.9)">${moonShape("var(--yellow)")}</g>
+       <g transform="translate(150,10) scale(0.45)">${starShape("#ffffff")}</g>
+       <g transform="translate(10,15) scale(0.4)">${starShape("var(--pink)")}</g>
+       <g transform="translate(90,68) scale(0.7)">${cloudShape("#ffffff")}</g>
+     </svg>`,
+    `<svg viewBox="0 0 200 120" class="illustration-svg">
+       <g transform="translate(50,68) scale(1)">${pondShape("var(--sky)")}</g>
+       <g transform="translate(5,35) scale(0.75)">${bushShape("var(--mint)")}</g>
+       <g transform="translate(120,30) scale(0.85)">${bushShape("#3a3347")}</g>
+     </svg>`,
+    `<svg viewBox="0 0 200 120" class="illustration-svg">
+       <g transform="translate(40,8)">${rainbowShape()}</g>
+       <g transform="translate(8,60) scale(0.6)">${cloudShape("#ffffff")}</g>
+       <g transform="translate(130,65) scale(0.55)">${cloudShape("#ffffff")}</g>
+     </svg>`,
+    `<svg viewBox="0 0 200 120" class="illustration-svg">
+       <g transform="translate(70,8)">${sunShape("var(--yellow)")}</g>
+       <g transform="translate(0,55) scale(0.6)">${bushShape("var(--mint)")}</g>
+       <g transform="translate(70,60) scale(0.5)">${bushShape("#3a3347")}</g>
+       <g transform="translate(130,55) scale(0.65)">${bushShape("var(--peach)")}</g>
+     </svg>`
+  ];
+
+  const screens = {
+    intro: document.getElementById('screen-intro'),
+    quiz: document.getElementById('screen-quiz'),
+    loading: document.getElementById('screen-loading'),
+    result: document.getElementById('screen-result'),
+  };
+
+  const questionTextEl = document.getElementById('question-text');
+  const optionsWrapEl = document.getElementById('options-wrap');
+  const loadingTextEl = document.getElementById('loading-text');
+  const questionIllustrationEl = document.getElementById('question-illustration');
+  const progressFillEl = document.getElementById('progress-fill');
+  const progressTicksEl = document.getElementById('progress-ticks');
+  const progressWalkerEl = document.getElementById('progress-walker');
+
+  let currentQuestion = 0;
+
+  function showScreen(name) {
+    Object.values(screens).forEach(el => el.classList.remove('visible'));
+    screens[name].classList.add('visible');
+  }
+
+  function renderProgressTicks() {
+    progressTicksEl.innerHTML = '';
+    QUIZ_CONFIG.questions.forEach(() => {
+      const tick = document.createElement('div');
+      tick.className = 'tick';
+      progressTicksEl.appendChild(tick);
+    });
+  }
+
+  function updateProgressPath(index) {
+    const total = QUIZ_CONFIG.questions.length;
+    const fraction = total > 1 ? index / (total - 1) : 0;
+    progressFillEl.style.width = `${fraction * 100}%`;
+    progressWalkerEl.style.left = `calc(${fraction} * (100% - 34px))`;
+  }
+
+  function renderQuestion() {
+    const q = QUIZ_CONFIG.questions[currentQuestion];
+    updateProgressPath(currentQuestion);
+    questionIllustrationEl.innerHTML = QUESTION_ILLUSTRATIONS[currentQuestion % QUESTION_ILLUSTRATIONS.length];
+    questionTextEl.textContent = q.text;
+    optionsWrapEl.innerHTML = '';
+    q.options.forEach(optionText => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = optionText;
+      btn.addEventListener('click', handleAnswer);
+      optionsWrapEl.appendChild(btn);
+    });
+  }
+
+  function handleAnswer() {
+    currentQuestion++;
+    if (currentQuestion < QUIZ_CONFIG.questions.length) {
+      renderQuestion();
+    } else {
+      updateProgressPath(QUIZ_CONFIG.questions.length - 1);
+      startLoading();
+    }
+  }
+
+  function startLoading() {
+    showScreen('loading');
+    let msgIndex = 0;
+    loadingTextEl.textContent = QUIZ_CONFIG.loadingMessages[msgIndex];
+    const interval = setInterval(() => {
+      msgIndex++;
+      if (msgIndex < QUIZ_CONFIG.loadingMessages.length) {
+        loadingTextEl.textContent = QUIZ_CONFIG.loadingMessages[msgIndex];
+      }
+    }, 550);
+
+    setTimeout(() => {
+      clearInterval(interval);
+      showResult();
+    }, 1700);
+  }
+
+  function showResult() {
+    document.getElementById('result-title').textContent = QUIZ_CONFIG.result.title;
+    showScreen('result');
+  }
+
+  function restart() {
+    currentQuestion = 0;
+    showScreen('intro');
+  }
+
+  document.getElementById('btn-start').addEventListener('click', () => {
+    currentQuestion = 0;
+    renderProgressTicks();
+    showScreen('quiz');
+    renderQuestion();
+  });
+
+  document.getElementById('btn-restart').addEventListener('click', restart);
+</script>
+
+</body>
+</html>
